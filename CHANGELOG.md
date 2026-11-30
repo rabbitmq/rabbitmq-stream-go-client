@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+### Enhancements
+- Add `StreamOptions.SetInitialOffset` to set the `stream-initial-offset` argument
+  when declaring a stream (requires RabbitMQ 4.4.0 or more).
+
 ### Bug Fixes
 - Synchronize publisher confirmation channel registration, delivery and closure
   using the same mutex. Repeated registration returns the same channel, preserving

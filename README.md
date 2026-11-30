@@ -247,6 +247,15 @@ stream.NewStreamOptions().
 SetMaxLengthBytes(stream.ByteCapacity{}.GB(2)))
 ```
 
+With RabbitMQ 4.4.0 or more, `SetInitialOffset` sets the offset of the first message published to a new stream
+(it starts at 0 otherwise):
+
+```golang
+err = env.DeclareStream(streamName,
+stream.NewStreamOptions().
+SetInitialOffset(1_000_000))
+```
+
 The function `DeclareStream` doesn't return errors if a stream is already defined with the same parameters.
 Note that it returns the precondition failed when it doesn't have the same parameters
 Use `StreamExists` to check if a stream exists.
