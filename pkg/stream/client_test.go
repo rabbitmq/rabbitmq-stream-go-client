@@ -99,6 +99,57 @@ var _ = Describe("Streaming testEnvironment", func() {
 
 	})
 
+	It("Stream parameters with SetInitialOffset", func() {
+		params, err := NewStreamOptions().buildParameters()
+		Expect(err).NotTo(HaveOccurred())
+		Expect(params).NotTo(HaveKey("stream-initial-offset"))
+
+		params, err = NewStreamOptions().SetInitialOffset(1_000).buildParameters()
+		Expect(err).NotTo(HaveOccurred())
+		Expect(params).To(HaveKeyWithValue("stream-initial-offset", "1000"))
+
+		params, err = NewStreamOptions().SetInitialOffset(MaxStreamInitialOffset).buildParameters()
+		Expect(err).NotTo(HaveOccurred())
+		Expect(params).To(HaveKeyWithValue("stream-initial-offset", "4611686018427387903"))
+
+		_, err = NewStreamOptions().SetInitialOffset(-1).buildParameters()
+		Expect(err).To(MatchError(ContainSubstring("initial offset must be between 0 and")))
+
+		_, err = NewStreamOptions().SetInitialOffset(MaxStreamInitialOffset + 1).buildParameters()
+		Expect(err).To(MatchError(ContainSubstring("initial offset must be between 0 and")))
+	})
+
+	It("Create Stream with parameter SetInitialOffset", func() {
+		brokerVersion := extractVersion(testEnvironment.locator.client.availableFeatures.brokerVersion)
+		if !IsVersionGreaterOrEqual(brokerVersion, "4.4.0") {
+			Skip("stream-initial-offset requires RabbitMQ 4.4.0 or more")
+		}
+
+		const initialOffset = int64(1_000_000)
+		Expect(testEnvironment.DeclareStream(testStreamName,
+			NewStreamOptions().SetInitialOffset(initialOffset))).NotTo(HaveOccurred())
+		DeferCleanup(func() {
+			Expect(testEnvironment.DeleteStream(testStreamName)).NotTo(HaveOccurred())
+		})
+
+		producer, err := testEnvironment.NewProducer(testStreamName, nil)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(producer.BatchSend(CreateArrayMessagesForTesting(10))).NotTo(HaveOccurred())
+		time.Sleep(time.Millisecond * 800)
+		Expect(producer.Close()).NotTo(HaveOccurred())
+
+		stats, err := testEnvironment.StreamStats(testStreamName)
+		Expect(err).NotTo(HaveOccurred())
+
+		offset, err := stats.FirstOffset()
+		Expect(err).NotTo(HaveOccurred())
+		Expect(offset).To(Equal(initialOffset))
+
+		offset, err = stats.LastOffset()
+		Expect(err).NotTo(HaveOccurred())
+		Expect(offset >= initialOffset).To(BeTrue())
+	})
+
 	It("Create two times Stream", func() {
 		Expect(testEnvironment.DeclareStream(testStreamName, nil)).NotTo(HaveOccurred())
 		err := testEnvironment.DeclareStream(testStreamName, nil)
