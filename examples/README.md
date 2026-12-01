@@ -3,6 +3,7 @@ Stream examples
  - [Reliable getting started](./getting_started/getting_started.go) - The structures you need to start.
  - [Getting started](./getting_started/getting_started.go) - Producer and Consumer example without reconnection
  - [Offset Start](./offsetStart/offset.go) - How to set different points to start consuming
+ - [Initial Offset](./initialOffset/initial_offset.go) - Create a stream whose first offset is not 0 (`SetInitialOffset`, RabbitMQ 4.4.0 or more)
  - [Offset Tracking](./offsetTracking/offsetTracking.go) - Manually store the consumer offset
  - [Automatic Offset Tracking](./automaticOffsetTracking/automaticOffsetTracking.go) - Automatic store the consumer offset
  - [Getting started TLS](./tls/getting_started_tls.go) -  A TLS example. ( you can run `make rabbitmq-server-tls` to create a tls single rabbitmq node )
