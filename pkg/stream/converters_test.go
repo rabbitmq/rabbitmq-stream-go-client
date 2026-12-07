@@ -53,4 +53,14 @@ var _ = Describe("Converters", func() {
 		Expect(v.error).To(BeNil())
 	})
 
+	It("Converter from string shorter than a unit", func() {
+		for _, value := range []string{"1", "k", "5"} {
+			var v *ByteCapacity
+			Expect(func() { v = ByteCapacity{}.From(value) }).NotTo(Panic())
+			Expect(v.bytes).To(Equal(int64(0)))
+			Expect(fmt.Sprintf("%s", v.error)).
+				To(ContainSubstring("Invalid unit size format"))
+		}
+	})
+
 })
