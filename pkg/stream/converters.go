@@ -50,7 +50,10 @@ func (byteCapacity ByteCapacity) From(value string) *ByteCapacity {
 	}
 
 	match := regexp.MustCompile("^((kb|mb|gb|tb))")
-	foundUnitSize := strings.ToLower(value[len(value)-2:])
+	foundUnitSize := ""
+	if len(value) >= 2 {
+		foundUnitSize = strings.ToLower(value[len(value)-2:])
+	}
 
 	if match.MatchString(foundUnitSize) {
 		size, err := strconv.Atoi(value[:len(value)-2])
