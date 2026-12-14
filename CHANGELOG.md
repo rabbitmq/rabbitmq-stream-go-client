@@ -5,6 +5,8 @@ All notable changes to this project will be documented in this file.
 ## Unreleased
 
 ### Enhancements
+- Add `NewEnvironmentWithContext` for opt-in environment lifetime cancellation,
+  including dialing, TLS negotiation, socket I/O, RPC waits and reconnect delays.
 - Add `StreamOptions.SetInitialOffset` to set the `stream-initial-offset` argument
   when declaring a stream (requires RabbitMQ 4.4.0 or more).
 
