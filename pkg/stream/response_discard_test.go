@@ -1,6 +1,7 @@
 package stream
 
 import (
+	"errors"
 	"io"
 	"net"
 	"time"
@@ -52,6 +53,7 @@ var _ = Describe("Abandoned RPC responses", func() {
 		var err responseError
 		Eventually(done, time.Second).Should(Receive(&err))
 		Expect(err.Err).To(HaveOccurred())
+		Expect(errors.Is(err.Err, CommandTimeout)).To(BeFalse())
 		expectDiscarded(client, response)
 	})
 
@@ -63,7 +65,9 @@ var _ = Describe("Abandoned RPC responses", func() {
 
 			err := client.handleWriteWithResponse([]byte("request"), response, removeResponse)
 
-			Expect(err.Err).To(MatchError(ContainSubstring("timeout")))
+			Expect(errors.Is(err.Err, CommandTimeout)).To(BeTrue())
+			Expect(err.Err).To(MatchError("timeout 10 ms - waiting Code, operation: " + response.commandDescription + " "))
+			Expect(err.isTimeout).To(BeTrue())
 			expectDiscarded(client, response)
 		},
 		Entry("when the response is removed by the write", true),
@@ -82,6 +86,7 @@ var _ = Describe("Abandoned RPC responses", func() {
 		err := client.handleWriteWithResponse([]byte("request"), response, false)
 
 		Expect(err.Err).To(MatchError(StreamDoesNotExist))
+		Expect(errors.Is(err.Err, CommandTimeout)).To(BeFalse())
 		expectDiscarded(client, response)
 	})
 

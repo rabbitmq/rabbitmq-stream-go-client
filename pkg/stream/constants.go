@@ -128,6 +128,9 @@ const (
 	subscriptionPropertyMatchUnfiltered = "match-unfiltered"
 )
 
+// CommandTimeout indicates that the client timed out waiting for a command response.
+var CommandTimeout = errors.New("timeout")
+
 var AlreadyClosed = errors.New("Already Closed")
 
 var PreconditionFailed = errors.New("Precondition Failed")
