@@ -143,6 +143,10 @@ To have the best performance you should use the default values.
 Note about multiple consumers per connection:
 *The IO threads is shared across the consumers, so if one consumer is slow it could impact other consumers performances*
 
+Use `errors.Is(err, stream.CommandTimeout)` to detect when the client times out waiting for a command response.
+The broker may still have processed the command, so retry only if the operation is safe to repeat.
+Publisher confirmation timeouts are separate.
+
 ### Multi hosts
 
 It is possible to define multi hosts, in case one fails to connect the clients tries random another one.

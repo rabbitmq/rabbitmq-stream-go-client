@@ -49,8 +49,8 @@ func waitCodeWithTimeOut(response *Response, timeout time.Duration) responseErro
 		logs.LogError("timeout %d ms - waiting Code, operation: %s", timeout.Milliseconds(), response.commandDescription)
 
 		return newResponseError(
-			fmt.Errorf("timeout %d ms - waiting Code, operation: %s ",
-				timeout.Milliseconds(), response.commandDescription), true)
+			fmt.Errorf("%w %d ms - waiting Code, operation: %s ",
+				CommandTimeout, timeout.Milliseconds(), response.commandDescription), true)
 	}
 }
 

@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 ## Unreleased
 
 ### Enhancements
+- Export `stream.CommandTimeout` so callers can detect command timeouts with `errors.Is`.
 - Add `StreamOptions.SetInitialOffset` to set the `stream-initial-offset` argument
   when declaring a stream (requires RabbitMQ 4.4.0 or more).
 
