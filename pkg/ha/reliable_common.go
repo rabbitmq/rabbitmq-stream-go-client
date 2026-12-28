@@ -170,6 +170,11 @@ func randomWaitWithBackoff(attempt int, cfg *BackOffConfiguration) int {
 	maxWait := cfg.MaxInterval * 1_000
 	waitTime := baseWait
 	for i := 1; i < attempt && waitTime < maxWait; i++ {
+		// Doubling from above maxWait/2 would pass maxWait, and could
+		// overflow int when MaxInterval is very large.
+		if waitTime > maxWait/2 {
+			return maxWait
+		}
 		waitTime *= 2
 	}
 

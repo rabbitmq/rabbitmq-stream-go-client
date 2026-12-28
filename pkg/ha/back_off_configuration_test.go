@@ -60,5 +60,13 @@ var _ = Describe("BackOffConfiguration", func() {
 				Expect(randomWaitWithBackoff(attempt, cfg)).To(Equal(8_000), "attempt %d", attempt)
 			}
 		})
+
+		It("caps the wait without overflowing when MaxInterval is very large", func() {
+			cfg := &BackOffConfiguration{MinInterval: 3, MaxInterval: math.MaxInt / 1_000}
+			Expect(randomWaitWithBackoff(2, cfg)).To(Equal(6_000))
+			for _, attempt := range []int{53, 64, 65, 100, 1_000} {
+				Expect(randomWaitWithBackoff(attempt, cfg)).To(Equal(cfg.MaxInterval*1_000), "attempt %d", attempt)
+			}
+		})
 	})
 })
