@@ -3,6 +3,7 @@ package stream
 import (
 	"crypto/tls"
 	"fmt"
+	"net/url"
 	"strconv"
 	"strings"
 	"sync"
@@ -101,9 +102,11 @@ func (br *Broker) cloneFrom(broker *Broker, resolver *AddressResolver) {
 
 func (br *Broker) GetUri() string {
 	if br.Uri == "" {
-		br.Uri = fmt.Sprintf("%s://%s:%s@%s:%s/%s",
+		// url.UserPassword percent-encodes characters such as '@', '#', '/'
+		// and '%' that would otherwise break parsing of the URI.
+		br.Uri = fmt.Sprintf("%s://%s@%s:%s/%s",
 			br.Scheme,
-			br.User, br.Password,
+			url.UserPassword(br.User, br.Password),
 			br.Host, br.Port, br.Vhost)
 	}
 	return br.Uri

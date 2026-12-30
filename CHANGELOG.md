@@ -14,6 +14,8 @@ All notable changes to this project will be documented in this file.
   pending confirmations; registration after shutdown returns a closed channel.
 - Return an error instead of panicking when `ByteCapacity.From` gets a value
   shorter than two characters, such as `"1"`.
+- Percent-encode the user name and password in `Broker.GetUri`, so credentials
+  with characters such as `#`, `/`, `?` or `%` can connect.
 
 ## [[1.9.0](https://github.com/rabbitmq/rabbitmq-stream-go-client/releases/tag/v1.9.0)]
 
