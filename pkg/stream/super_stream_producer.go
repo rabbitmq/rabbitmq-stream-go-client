@@ -68,8 +68,11 @@ type KeyRoutingStrategy struct {
 	// provided by the user to define the key based on a message
 	RoutingKeyExtractor func(message message.StreamMessage) string
 
-	queryRoute   func(superStream string, routingKey string) ([]string, error)
-	superStream  string
+	queryRoute  func(superStream string, routingKey string) ([]string, error)
+	superStream string
+	// cacheMutex guards cacheRouting, since Send can be called concurrently.
+	// It is not held while querying the route.
+	cacheMutex   sync.RWMutex
 	cacheRouting map[string][]string
 }
 
@@ -92,15 +95,20 @@ func (k *KeyRoutingStrategy) Route(message message.StreamMessage, partitions []s
 	// check if the routing is already in cache.
 	// Cache is useful to avoid multiple queries for the same key
 	// so only the first message with a key will be queried
-	if k.cacheRouting[key] != nil {
-		routing = append(routing, k.cacheRouting[key]...)
+	k.cacheMutex.RLock()
+	cached := k.cacheRouting[key]
+	k.cacheMutex.RUnlock()
+	if cached != nil {
+		routing = append(routing, cached...)
 	} else {
 		r, err := k.queryRoute(k.superStream, key)
 		if err != nil {
 			return nil, err
 		}
 		routing = append(routing, r...)
+		k.cacheMutex.Lock()
 		k.cacheRouting[key] = routing
+		k.cacheMutex.Unlock()
 	}
 
 	for _, p := range partitions {
