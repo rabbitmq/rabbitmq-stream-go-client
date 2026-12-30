@@ -14,6 +14,8 @@ All notable changes to this project will be documented in this file.
   pending confirmations; registration after shutdown returns a closed channel.
 - Return an error instead of panicking when `ByteCapacity.From` gets a value
   shorter than two characters, such as `"1"`.
+- Return the `ByteCapacity.From` error from `DeclareSuperStream` instead of
+  sending a size of `0` to the broker.
 
 ## [[1.9.0](https://github.com/rabbitmq/rabbitmq-stream-go-client/releases/tag/v1.9.0)]
 
