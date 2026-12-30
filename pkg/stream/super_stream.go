@@ -36,6 +36,16 @@ type SuperStreamOptions interface {
 	getArgs() map[string]string
 }
 
+// validateByteCapacities returns the error kept by ByteCapacity.From, if any.
+func validateByteCapacities(capacities ...*ByteCapacity) error {
+	for _, capacity := range capacities {
+		if capacity != nil && capacity.error != nil {
+			return capacity.error
+		}
+	}
+	return nil
+}
+
 type PartitionsOptions struct {
 	Partitions          int
 	MaxAge              time.Duration
@@ -91,6 +101,10 @@ func (t *PartitionsOptions) getBindingKeys() []string {
 		bindingKeys = append(bindingKeys, fmt.Sprintf("%d", i))
 	}
 	return bindingKeys
+}
+
+func (t *PartitionsOptions) validate() error {
+	return validateByteCapacities(t.MaxLengthBytes, t.MaxSegmentSizeBytes)
 }
 
 func (t *PartitionsOptions) getArgs() map[string]string {
@@ -160,6 +174,10 @@ func (t *BindingsOptions) getPartitions(prefix string) []string {
 
 func (t *BindingsOptions) getBindingKeys() []string {
 	return t.Bindings
+}
+
+func (t *BindingsOptions) validate() error {
+	return validateByteCapacities(t.MaxLengthBytes, t.MaxSegmentSizeBytes)
 }
 
 func (t *BindingsOptions) getArgs() map[string]string {

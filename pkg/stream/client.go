@@ -1176,6 +1176,12 @@ func (c *Client) DeclareSuperStream(superStream string, options SuperStreamOptio
 		return fmt.Errorf("options can't be nil")
 	}
 
+	if v, ok := options.(interface{ validate() error }); ok {
+		if err := v.validate(); err != nil {
+			return err
+		}
+	}
+
 	if len(options.getPartitions(superStream)) == 0 {
 		return fmt.Errorf("partitions can't be empty")
 	}
